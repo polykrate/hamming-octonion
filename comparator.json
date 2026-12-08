@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Fano.onLine_unique",
+    "Fano.linearity_lemma",
+    "Fano.parityH_columns_distinct",
+    "Fano.parityH_columns_nonzero",
+    "Fano.base_composition",
+    "Fano.ε₀_unit_and_norm",
+    "Fano.ε₀_values",
+    "Fano.hamming_implies_comp",
+    "Fano.comp_implies_hamming",
+    "Fano.comp_iff_hamming",
+    "Fano.comp_count_16",
+    "Fano.hamming_min_dist_3",
+    "Fano.hamming_perfect"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

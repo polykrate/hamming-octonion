@@ -1,0 +1,139 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Octonion composition orientations are the Hamming code [7,4,3]"
+  description: >-
+    An octonion product on R^8 is determined by an index table (the Cayley
+    table of (Z_2)^3 under XOR, a reduced Latin square of order 8) and a sign
+    cocycle sigma in {+/-1}^{Z_2^3 x Z_2^3}.  There are 2^7 = 128 sign
+    orientations obtained by flipping signs along each of the 7 Fano lines.
+    An orientation satisfies the composition condition ||xy||^2 = ||x||^2 ||y||^2
+    if and only if its 7-bit orientation vector lies in the Hamming code
+    [7,4,3].  Equivalently, the composition condition is F_2-linear in the
+    orientation space and its kernel is exactly the Hamming code.  The
+    formalization proves this by: (1) a linearity lemma showing that the
+    composition cross-cancellation condition is F_2-linear in the sign flips,
+    (2) verification that the parity-check matrix has all 7 nonzero columns
+    of F_2^3 (the defining property of the Hamming matrix), (3) a two-direction
+    proof (hamming_implies_comp, comp_implies_hamming), and (4) exhaustive
+    verification of the biconditional over all 128 orientations via decide.
+    Corollaries: exactly 16 composition orientations, minimum Hamming
+    distance 3, the code is perfect (1-error-correcting with no slack).
+  authors:
+    - "Jean-François Meneust"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Jean-François Meneust"
+
+classification:
+  arxiv: ["math.RA", "math.CO", "cs.IT"]
+  msc2020: ["17A75", "94B05", "05B15", "20N05"]
+
+sources:
+  - title: "Octonion composition orientations are the Hamming code [7,4,3]"
+    type: original-proof
+    authors: ["Jean-François Meneust"]
+    relationship: other
+    author_endorsement: participated
+    note: >-
+      The main theorem (comp_iff_hamming), linearity lemma
+      (linearity_lemma), structural lemmas (onLine_unique,
+      parityH_columns_distinct, parityH_columns_nonzero,
+      epsilon_0_unit_and_norm, epsilon_0_values), directional
+      implications (hamming_implies_comp, comp_implies_hamming),
+      and counting results (comp_count_16, hamming_min_dist_3,
+      hamming_perfect) are all formalized and checked by lake build
+      and lake comparator.
+
+  - title: "Quasialgebra structure of the octonions"
+    type: paper
+    authors: ["Helena Albuquerque", "Shahn Majid"]
+    id: "J. Algebra 220 (1999), 188–224"
+    relationship: background
+    note: >-
+      Octonions as a twisted group algebra of Z_2^3.  The enumeration of
+      16 composition cocycles is implicit.  What is new is the explicit
+      identification as the Hamming code [7,4,3] and the linearity lemma.
+
+  - title: "The octonions"
+    type: paper
+    authors: ["John C. Baez"]
+    id: "Bull. Amer. Math. Soc. 39 (2002), 145–205"
+    relationship: background
+    note: >-
+      Survey including the Fano plane multiplication rule.
+
+  - title: "On Quaternions and Octonions"
+    type: book
+    authors: ["John H. Conway", "Derek A. Smith"]
+    id: "A. K. Peters (2003)"
+    relationship: background
+    note: >-
+      Fano plane structure and orientation enumeration.
+
+  - title: "Error detecting and error correcting codes"
+    type: paper
+    authors: ["Richard W. Hamming"]
+    id: "Bell Syst. Tech. J. 29 (1950), 147–160"
+    relationship: background
+    note: >-
+      The original Hamming code [7,4,3].
+
+related_formalizations:
+  - id: "leanprover-community/mathlib4"
+    relationship: other
+    note: >-
+      Uses Mathlib for Fintype, Finset, decidability.
+
+status:
+  scope: >-
+    All 13 theorems in Challenge.lean are proved in Solution.lean:
+    comp_iff_hamming (main), linearity_lemma, onLine_unique,
+    parityH_columns_distinct, parityH_columns_nonzero,
+    epsilon_0_unit_and_norm, epsilon_0_values, base_composition,
+    hamming_implies_comp, comp_implies_hamming, comp_count_16,
+    hamming_min_dist_3, hamming_perfect.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["Anthropic Claude Opus 4.6"]
+      framework: "Cursor IDE agent"
+      tool_setup: >-
+        AI agent editing the repository and running Lean/lake locally.
+        Tactics used: decide, norm_num. No native_decide.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: >-
+        The human author directed the mathematical content and submission
+        strategy; the agent wrote the Lean proofs and metadata.
+  spend_usd: "not tracked"
+
+fidelity:
+  divergences: >-
+    The formalization covers the core combinatorial theorem (composition
+    is equivalent to being a Hamming codeword) and its structural
+    underpinning.  All proofs use decide (kernel reduction over
+    finite types).  The main theorem requires maxHeartbeats 8000000
+    (40x the default) due to the size of the enumeration (128
+    orientations, each checked against 512 composition constraints).
+
+review:
+  status: agent-reviewed
+  reviewers:
+    - "AI agent (Cursor IDE), same system as in automation"
+  notes: >-
+    An earlier spectral-factorization submission was reviewed by
+    Palomar's automated system, which requested a characterization
+    theorem.  This submission provides exactly that: a necessary and
+    sufficient condition (composition iff Hamming codeword).
+
+acknowledgements: >-
+  Lean 4 and Mathlib; Palomar's automated review for feedback on the
+  earlier submission.
