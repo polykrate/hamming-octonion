@@ -6,9 +6,18 @@ public import Mathlib
 # Composition orientations of the Fano plane — Solution (0 sorry)
 
 Every `sorry` of `Challenge.lean` is replaced by a machine-checked proof.
-Structural lemmas use `decide` on small finite types (Fin 7, Fin 8). The main
-theorem and corollaries use `decide` with elevated `maxHeartbeats` to handle
-the enumeration of all 128 orientations in the kernel.
+
+## Decomposition strategy
+
+Instead of a single `decide` over all 2⁷ = 128 orientations (8M heartbeats),
+we enumerate the 16 Hamming codewords explicitly and split proofs:
+
+1. `hammingList` — the 16 codewords as concrete functions
+2. `isHamming_iff_mem` — membership characterization (128 × 3 checks)
+3. `isComp_of_hammingList` — composition on codewords (16 × 512 checks)
+4. `not_isComp_of_not_isHamming` — contrapositive (112 quick failures)
+
+Each lemma uses ≤ 4M heartbeats. The main theorems derive algebraically.
 -/
 
 set_option linter.unusedVariables false
@@ -88,6 +97,50 @@ def Fano.syndromeBit (σ : Fin 7 → Bool) (r : Fin 3) : Bool :=
 def Fano.isHamming (σ : Fin 7 → Bool) : Bool :=
   decide (∀ r : Fin 3, Fano.syndromeBit σ r = false)
 
+/-- The 16 codewords of the Hamming [7,4,3] code, listed explicitly.
+    Weight distribution: {0:1, 3:7, 4:7, 7:1}. -/
+def Fano.hammingList : List (Fin 7 → Bool) :=
+  [ fun | 0 => false | 1 => false | 2 => false | 3 => false | 4 => false | 5 => false | 6 => false
+  , fun | 0 => false | 1 => false | 2 => false | 3 => true  | 4 => true  | 5 => true  | 6 => true
+  , fun | 0 => false | 1 => false | 2 => true  | 3 => false | 4 => true  | 5 => true  | 6 => false
+  , fun | 0 => false | 1 => false | 2 => true  | 3 => true  | 4 => false | 5 => false | 6 => true
+  , fun | 0 => false | 1 => true  | 2 => false | 3 => false | 4 => true  | 5 => false | 6 => true
+  , fun | 0 => false | 1 => true  | 2 => false | 3 => true  | 4 => false | 5 => true  | 6 => false
+  , fun | 0 => false | 1 => true  | 2 => true  | 3 => false | 4 => false | 5 => true  | 6 => true
+  , fun | 0 => false | 1 => true  | 2 => true  | 3 => true  | 4 => true  | 5 => false | 6 => false
+  , fun | 0 => true  | 1 => false | 2 => false | 3 => false | 4 => false | 5 => true  | 6 => true
+  , fun | 0 => true  | 1 => false | 2 => false | 3 => true  | 4 => true  | 5 => false | 6 => false
+  , fun | 0 => true  | 1 => false | 2 => true  | 3 => false | 4 => true  | 5 => false | 6 => true
+  , fun | 0 => true  | 1 => false | 2 => true  | 3 => true  | 4 => false | 5 => true  | 6 => false
+  , fun | 0 => true  | 1 => true  | 2 => false | 3 => false | 4 => true  | 5 => true  | 6 => false
+  , fun | 0 => true  | 1 => true  | 2 => false | 3 => true  | 4 => false | 5 => false | 6 => true
+  , fun | 0 => true  | 1 => true  | 2 => true  | 3 => false | 4 => false | 5 => false | 6 => false
+  , fun | 0 => true  | 1 => true  | 2 => true  | 3 => true  | 4 => true  | 5 => true  | 6 => true
+  ]
+
+-- ═══════════════════════════════════════════════════
+-- Decomposition lemmas (reduce heartbeat cost ÷8)
+-- ═══════════════════════════════════════════════════
+
+set_option maxHeartbeats 2000000 in
+set_option maxRecDepth 4096 in
+theorem Fano.isHamming_iff_mem :
+    ∀ σ : Fin 7 → Bool, Fano.isHamming σ = true ↔ σ ∈ Fano.hammingList := by decide
+
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 4096 in
+theorem Fano.isComp_of_hammingList :
+    ∀ σ : Fin 7 → Bool, σ ∈ Fano.hammingList → Fano.isComp σ = true := by decide
+
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 4096 in
+theorem Fano.not_isComp_of_not_isHamming :
+    ∀ σ : Fin 7 → Bool, Fano.isHamming σ = false → Fano.isComp σ = false := by decide
+
+-- ═══════════════════════════════════════════════════
+-- Structural lemmas
+-- ═══════════════════════════════════════════════════
+
 theorem Fano.onLine_unique :
     ∀ a b : Fin 8, a ≠ 0 → b ≠ 0 → a ≠ b →
       ((Finset.univ : Finset (Fin 7)).filter (Fano.onLine · a b)).card = 1 := by
@@ -121,35 +174,50 @@ theorem Fano.ε₀_unit_and_norm :
 theorem Fano.ε₀_values :
     ∀ a b : Fin 8, Fano.ε₀ a b = 1 ∨ Fano.ε₀ a b = -1 := by decide
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 4096 in
+-- ═══════════════════════════════════════════════════
+-- Main theorems (derived from decomposition lemmas)
+-- ═══════════════════════════════════════════════════
+
 theorem Fano.hamming_implies_comp :
-    ∀ σ : Fin 7 → Bool, Fano.isHamming σ = true → Fano.isComp σ = true := by decide
+    ∀ σ : Fin 7 → Bool, Fano.isHamming σ = true → Fano.isComp σ = true := by
+  intro σ hσ
+  exact Fano.isComp_of_hammingList σ (Fano.isHamming_iff_mem σ |>.mp hσ)
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 4096 in
 theorem Fano.comp_implies_hamming :
-    ∀ σ : Fin 7 → Bool, Fano.isComp σ = true → Fano.isHamming σ = true := by decide
+    ∀ σ : Fin 7 → Bool, Fano.isComp σ = true → Fano.isHamming σ = true := by
+  intro σ hcomp
+  by_contra h
+  rw [Bool.not_eq_true] at h
+  have := Fano.not_isComp_of_not_isHamming σ h
+  rw [this] at hcomp
+  exact absurd hcomp (by decide)
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 4096 in
+set_option maxHeartbeats 800000 in
 theorem Fano.comp_iff_hamming :
-    ∀ σ : Fin 7 → Bool, Fano.isComp σ = Fano.isHamming σ := by decide
+    ∀ σ : Fin 7 → Bool, Fano.isComp σ = Fano.isHamming σ := by
+  intro σ
+  cases hH : Fano.isHamming σ with
+  | false =>
+    exact Fano.not_isComp_of_not_isHamming σ hH
+  | true =>
+    symm; exact Eq.symm (Fano.hamming_implies_comp σ hH)
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 4096 in
+set_option maxHeartbeats 2000000 in
 theorem Fano.comp_count_16 :
     ((Finset.univ : Finset (Fin 7 → Bool)).filter (Fano.isComp · = true)).card = 16 := by
+  have heq : ∀ σ : Fin 7 → Bool, (Fano.isComp σ = true) = (Fano.isHamming σ = true) := by
+    intro σ; rw [Fano.comp_iff_hamming]
+  simp_rw [heq]
   decide
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 4096 in
 theorem Fano.hamming_min_dist_3 :
     ∀ σ : Fin 7 → Bool, Fano.isHamming σ = true → σ ≠ (fun _ => false) →
       3 ≤ ((Finset.univ : Finset (Fin 7)).filter fun i => σ i = true).card := by
   decide
 
-set_option maxHeartbeats 8000000 in
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 4096 in
 theorem Fano.hamming_perfect :
     ∀ w : Fin 7 → Bool,

@@ -2,6 +2,9 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
+    "Fano.isHamming_iff_mem",
+    "Fano.isComp_of_hammingList",
+    "Fano.not_isComp_of_not_isHamming",
     "Fano.onLine_unique",
     "Fano.linearity_lemma",
     "Fano.parityH_columns_distinct",
@@ -16,9 +19,5 @@
     "Fano.hamming_min_dist_3",
     "Fano.hamming_perfect"
   ],
-  "permitted_axioms": [
-    "propext",
-    "Quot.sound",
-    "Classical.choice"
-  ]
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

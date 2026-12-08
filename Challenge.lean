@@ -12,6 +12,9 @@ Each orientation defines a twisted group algebra of Z₂³.
 where H is the 3×7 parity-check matrix of the Hamming [7,4,3] code.
 -/
 
+set_option linter.unusedVariables false
+set_option linter.unusedTactic false
+
 @[expose] public section
 
 /-- XOR on `Fin 8`, implementing the group operation of Z₂³. -/
@@ -86,6 +89,44 @@ def Fano.syndromeBit (σ : Fin 7 → Bool) (r : Fin 3) : Bool :=
 def Fano.isHamming (σ : Fin 7 → Bool) : Bool :=
   decide (∀ r : Fin 3, Fano.syndromeBit σ r = false)
 
+/-- The 16 codewords of the Hamming [7,4,3] code, listed explicitly.
+    Weight distribution: {0:1, 3:7, 4:7, 7:1}. -/
+def Fano.hammingList : List (Fin 7 → Bool) :=
+  [ fun | 0 => false | 1 => false | 2 => false | 3 => false | 4 => false | 5 => false | 6 => false
+  , fun | 0 => false | 1 => false | 2 => false | 3 => true  | 4 => true  | 5 => true  | 6 => true
+  , fun | 0 => false | 1 => false | 2 => true  | 3 => false | 4 => true  | 5 => true  | 6 => false
+  , fun | 0 => false | 1 => false | 2 => true  | 3 => true  | 4 => false | 5 => false | 6 => true
+  , fun | 0 => false | 1 => true  | 2 => false | 3 => false | 4 => true  | 5 => false | 6 => true
+  , fun | 0 => false | 1 => true  | 2 => false | 3 => true  | 4 => false | 5 => true  | 6 => false
+  , fun | 0 => false | 1 => true  | 2 => true  | 3 => false | 4 => false | 5 => true  | 6 => true
+  , fun | 0 => false | 1 => true  | 2 => true  | 3 => true  | 4 => true  | 5 => false | 6 => false
+  , fun | 0 => true  | 1 => false | 2 => false | 3 => false | 4 => false | 5 => true  | 6 => true
+  , fun | 0 => true  | 1 => false | 2 => false | 3 => true  | 4 => true  | 5 => false | 6 => false
+  , fun | 0 => true  | 1 => false | 2 => true  | 3 => false | 4 => true  | 5 => false | 6 => true
+  , fun | 0 => true  | 1 => false | 2 => true  | 3 => true  | 4 => false | 5 => true  | 6 => false
+  , fun | 0 => true  | 1 => true  | 2 => false | 3 => false | 4 => true  | 5 => true  | 6 => false
+  , fun | 0 => true  | 1 => true  | 2 => false | 3 => true  | 4 => false | 5 => false | 6 => true
+  , fun | 0 => true  | 1 => true  | 2 => true  | 3 => false | 4 => false | 5 => false | 6 => false
+  , fun | 0 => true  | 1 => true  | 2 => true  | 3 => true  | 4 => true  | 5 => true  | 6 => true
+  ]
+
+-- ═══════════════════════════════════════════════════
+-- Decomposition lemmas (reduce heartbeat cost ÷8)
+-- ═══════════════════════════════════════════════════
+
+theorem Fano.isHamming_iff_mem :
+    ∀ σ : Fin 7 → Bool, Fano.isHamming σ = true ↔ σ ∈ Fano.hammingList := by sorry
+
+theorem Fano.isComp_of_hammingList :
+    ∀ σ : Fin 7 → Bool, σ ∈ Fano.hammingList → Fano.isComp σ = true := by sorry
+
+theorem Fano.not_isComp_of_not_isHamming :
+    ∀ σ : Fin 7 → Bool, Fano.isHamming σ = false → Fano.isComp σ = false := by sorry
+
+-- ═══════════════════════════════════════════════════
+-- Structural lemmas
+-- ═══════════════════════════════════════════════════
+
 theorem Fano.onLine_unique :
     ∀ a b : Fin 8, a ≠ 0 → b ≠ 0 → a ≠ b →
       ((Finset.univ : Finset (Fin 7)).filter (Fano.onLine · a b)).card = 1 := by sorry
@@ -114,6 +155,10 @@ theorem Fano.ε₀_unit_and_norm :
 
 theorem Fano.ε₀_values :
     ∀ a b : Fin 8, Fano.ε₀ a b = 1 ∨ Fano.ε₀ a b = -1 := by sorry
+
+-- ═══════════════════════════════════════════════════
+-- Main theorems (derived from decomposition lemmas)
+-- ═══════════════════════════════════════════════════
 
 theorem Fano.hamming_implies_comp :
     ∀ σ : Fin 7 → Bool, Fano.isHamming σ = true → Fano.isComp σ = true := by sorry
